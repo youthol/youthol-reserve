@@ -49,7 +49,7 @@ python app.py             # http://127.0.0.1:5000
 | `RESERVE_NO_WORKER` | 0 | 1=不启动调度线程（仅测试用） |
 | `RESERVE_POLL_INTERVAL` | 60 | 调度轮询秒数 |
 | `RESERVE_DB` | ./reserve.db（容器内 /data/reserve.db） | SQLite 路径 |
-| `WEBPLUS_USERNAME` / `WEBPLUS_PASSWORD` | （默认值见代码） | WebPlus 后台账号 |
+| `WEBPLUS_USERNAME` / `WEBPLUS_PASSWORD` | （无默认值，须在 `.env` 里填） | WebPlus 后台账号（登录 web.sdut.edu.cn 用） |
 | `WEBPLUS_OCR` | 1 | 1=ddddocr 自动识别验证码 |
 | `WEBPLUS_SKILL_SCRIPTS` | ./scripts | skill 脚本目录 |
 
