@@ -1,0 +1,41 @@
+# ==== 机密：绝对不要提交 ====
+.env
+.env.*
+!.env.example
+
+# ==== 运行时数据 ====
+reserve.db
+reserve.db-*
+*.db
+*.sqlite3
+backups/
+data/
+logs/
+*.log
+
+# ==== Python ====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ==== 编辑器 / 系统 ====
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ==== 打包产物 ====
+*.tar.gz
+*.zip
+
+# ==== 排查脚本 / 临时文件 ====
+_*.py
+_*.txt
+_*.html
+_*.json
+tmp_*.txt
+frontend_snippet.js
+测试正文.txt
+panel_captcha.png

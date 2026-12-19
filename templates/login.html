@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 信息公开 公示期预约</title>
+<style>
+  :root{
+    --foreground:#0a0a0a; --muted:#f4f4f5; --muted-foreground:#71717a;
+    --border:#e4e4e7; --ring:rgba(9,9,11,.1); --radius:.5rem;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:#fafafa; color:var(--foreground); font-size:14px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .card{
+    width:100%; max-width:360px; background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius); padding:28px; box-shadow:0 1px 3px rgba(0,0,0,.05);
+  }
+  h1{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0 0 4px}
+  .sub{color:var(--muted-foreground);font-size:13px;margin:0 0 20px}
+  label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+  .field{margin-bottom:14px}
+  input[type=text],input[type=password]{
+    width:100%;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);
+    padding:9px 12px;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  input[type=text]:focus,input[type=password]:focus{border-color:#a1a1aa;box-shadow:0 0 0 3px var(--ring)}
+  button{
+    width:100%;margin-top:16px;height:38px;border-radius:calc(var(--radius) - 2px);
+    border:1px solid #18181b;background:#18181b;color:#fff;
+    font-size:14px;font-weight:500;cursor:pointer;transition:background .15s;
+  }
+  button:hover{background:#27272a}
+  .err{
+    margin-bottom:14px;padding:8px 12px;border-radius:calc(var(--radius) - 2px);
+    background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px;
+  }
+</style>
+</head>
+<body>
+  <form class="card" method="post" action="{{ url_for('login') }}{% if next %}?next={{ next|e }}{% endif %}">
+    <h1>信息公开 · 公示期预约</h1>
+    <p class="sub">请登录</p>
+
+    {% if error %}<div class="err">{{ error }}</div>{% endif %}
+
+    <div class="field">
+      <label for="username">账号</label>
+      <input type="text" id="username" name="username" autocomplete="username"
+             value="{{ username or '' }}" required placeholder="请输入账号">
+    </div>
+
+    <div class="field">
+      <label for="password">密码</label>
+      <input type="password" id="password" name="password" autocomplete="current-password"
+             required placeholder="请输入密码">
+    </div>
+
+    <input type="hidden" name="next" value="{{ next or '' }}">
+
+    <button type="submit">登录</button>
+  </form>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# 不要把本地/敏感/垃圾文件打进镜像
+.env
+.env.*
+__pycache__/
+*.pyc
+reserve.db
+reserve.db-*
+backups/
+*.tar.gz
+*.log

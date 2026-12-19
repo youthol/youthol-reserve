@@ -1,0 +1,36 @@
+# ===== 信息公开·公示期预约站 docker-compose =====
+#
+# 用法：
+#   1. 复制 .env.example 为 .env，填写 SITE_PASSWORD / SECRET_KEY
+#   2. docker compose up -d --build
+#
+# 说明：
+#   - 容器内监听 0.0.0.0:5000，映射到宿主 127.0.0.1:5000
+#     （只让本机 OpenResty 反代访问，不对外直接暴露端口）
+#   - 数据（SQLite + 备份）挂卷，容器重建不丢
+#   - 环境变量从 .env 读（docker compose 会自动加载同目录下的 .env）
+#   - 没写 image:（不指定镜像名 → compose 只 build，不会去 Docker Hub 拉）
+
+services:
+  reserve:
+    build: .
+    container_name: reserve-site
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: "5000"
+      RESERVE_DB: /data/reserve.db
+      SITE_USER: ${SITE_USER:-admin}
+      SITE_PASSWORD: ${SITE_PASSWORD:?请在 .env 里设置 SITE_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY:?请在 .env 里设置 SECRET_KEY}
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - reserve-data:/data
+      - reserve-backups:/app/backups
+      # 模板用宿主机目录：改完 restart 容器即生效，不用重新 build
+      - ./templates:/app/templates
+
+volumes:
+  reserve-data:
+  reserve-backups:

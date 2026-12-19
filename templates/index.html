@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>信息公开 · 公示期预约</title>
+<style>
+  :root{
+    --background:#ffffff;
+    --foreground:#0a0a0a;
+    --muted:#f4f4f5;
+    --muted-foreground:#71717a;
+    --border:#e4e4e7;
+    --ring:rgba(9,9,11,.1);
+    --radius: .5rem;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--background); color:var(--foreground);
+    font-size:14px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:48px 24px 96px}
+  .page-head{margin-bottom:28px;position:relative}
+  .logout{
+    position:absolute;right:0;top:4px;font-size:13px;color:var(--muted-foreground);
+    text-decoration:none;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);
+    padding:4px 10px;background:#fff;
+  }
+  .logout:hover{background:var(--muted);color:var(--foreground)}
+  h1{font-size:26px;font-weight:600;letter-spacing:-.02em;margin:0}
+  .sub{color:var(--muted-foreground);margin-top:6px;font-size:14px}
+
+  .card{
+    background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+    padding:24px;margin-bottom:20px;
+    box-shadow:0 1px 2px rgba(0,0,0,.03);
+  }
+  .card h2{font-size:16px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+  .card .desc{color:var(--muted-foreground);font-size:13px;margin:0 0 16px}
+
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  label{font-size:13px;font-weight:500;color:var(--foreground);margin-bottom:6px;display:block}
+
+  input[type=text],input[type=date],textarea,select{
+    width:100%;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);
+    padding:8px 12px;font-size:14px;background:#fff;color:var(--foreground);
+    outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  input[type=text]:focus,input[type=date]:focus,textarea:focus,select:focus{
+    border-color:#a1a1aa;box-shadow:0 0 0 3px var(--ring);
+  }
+  input::placeholder{color:#a1a1aa}
+  .field{margin-bottom:14px}
+  .field .hint{color:var(--muted-foreground);font-size:12px;margin-top:4px}
+
+  /* 截止日期：文本框 + 日历按钮（替代原生 date 的「年/月/日」三个框） */
+  .datebox{display:flex;gap:8px;align-items:center}
+  .datebox input[type=text]{flex:1}
+  .datebox .ghost{height:36px;padding:0 12px;flex:none}
+  .date-picker-hidden{
+    position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;
+    border:none;padding:0;margin:0;overflow:hidden;
+  }
+  .datebox{position:relative}
+  #deadline.invalid{border-color:#fca5a5;box-shadow:0 0 0 3px rgba(239,68,68,.1)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid-2{grid-template-columns:1fr}}
+
+  button{
+    display:inline-flex;align-items:center;justify-content:center;
+    border-radius:calc(var(--radius) - 2px);font-size:13px;font-weight:500;
+    height:36px;padding:0 14px;cursor:pointer;gap:6px;
+    border:1px solid var(--border);background:#fff;color:var(--foreground);
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  button:hover{background:var(--muted)}
+  button.primary{background:#18181b;color:#fff;border-color:#18181b}
+  button.primary:hover{background:#27272a}
+  button.ghost{border-color:transparent;background:transparent;color:var(--muted-foreground)}
+  button.ghost:hover{background:var(--muted);color:var(--foreground)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+
+  .searchbox{display:flex;gap:8px}
+  .searchbox input{flex:1}
+
+  #searchResults{
+    border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);
+    margin-top:10px;max-height:300px;overflow:auto;background:#fff;
+  }
+  #searchResults .item{
+    padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border);
+    display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+    font-size:13px;
+  }
+  #searchResults .item:last-child{border-bottom:none}
+  #searchResults .item:hover{background:var(--muted)}
+  #searchResults .item.on{background:#f4f4f5}
+  /* 选中一篇后：其它项变灰（不可选中的视觉提示） */
+  #searchResults.has-pick .item:not(.on){opacity:.35;filter:grayscale(1)}
+  #searchResults.has-pick .item:not(.on):hover{opacity:.6}
+  #searchResults.has-pick .item.on{background:#f4f4f5;font-weight:600}
+  #searchResults .item .t{font-weight:500}
+  #searchResults .item .d{color:var(--muted-foreground);font-size:12px;white-space:nowrap}
+  #searchResults .empty{color:var(--muted-foreground);font-size:13px;padding:10px 12px}
+  #searchResults .more{
+    padding:8px 12px;text-align:center;font-size:12px;color:var(--muted-foreground);
+    border-top:1px solid var(--border);cursor:pointer;
+  }
+  #searchResults .more:hover{background:var(--muted);color:var(--foreground)}
+
+  .picked{margin-top:12px;font-size:13px;color:var(--muted-foreground)}
+  .picked b{color:var(--foreground)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{
+    font-weight:500;color:var(--muted-foreground);text-align:left;
+    padding:0 12px 10px;border-bottom:1px solid var(--border);font-size:12px;
+  }
+  td{padding:11px 12px;border-bottom:1px solid var(--border)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafafa}
+
+  .tag{
+    display:inline-flex;align-items:center;border:1px solid var(--border);
+    border-radius:999px;padding:1px 10px;font-size:12px;font-weight:500;
+    white-space:nowrap;      /* 不换行：三个字显示在同一行 */
+    flex:none;
+  }
+  td .tag{ vertical-align:middle; }
+  .tag.pending{background:#fefce8;border-color:#fde68a;color:#854d0e}
+  .tag.done{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+  .tag.failed{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+
+  .btn-s{height:28px;padding:0 10px;font-size:12px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .link-btn{
+    display:inline-flex;align-items:center;text-decoration:none;color:var(--foreground);
+    background:#fff;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);
+    font-size:12px;height:28px;padding:0 10px;
+  }
+  .link-btn:hover{background:var(--muted)}
+
+  .muted{color:var(--muted-foreground);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-head">
+    <a class="logout" href="{{ url_for('logout') }}">退出登录</a>
+    <h1>信息公开 · 公示期预约</h1>
+    <p class="sub">操作步骤：① 先点一下「同步」刷新文章列表 → ② 搜索或点选一篇「信息公开」文章 → ③ 填写公示截止日期 → ④ 点「提交预约」。到截止日期后文章会自动结束公示。</p>
+  </div>
+
+  <div class="card">
+    <h2>选择文章</h2>
+    <p class="desc">按标题搜索，或从下方列表里点选一篇。</p>
+
+    <div class="searchbox">
+      <input type="text" id="q" placeholder="输入标题关键词搜索…" onkeydown="if(event.key==='Enter')search()">
+      <button onclick="search()">搜索</button>
+      <button class="ghost" onclick="showAll()">全部</button>
+      <button class="ghost" onclick="doSync()">同步</button>
+    </div>
+
+    <div id="searchResults"></div>
+
+    <p class="picked">当前选中：<b id="pickedTitle">无</b></p>
+    <p class="muted" style="margin-top:2px">最后同步：<span id="syncInfo">{{ last_sync or '未同步' }}</span></p>
+  </div>
+
+  <div class="card">
+    <h2>填关闭时间</h2>
+    <p class="desc">到这一天之后，这篇公示会自动「结束」。</p>
+
+    <div class="field">
+      <label for="deadline">公示截止日期（必填）</label>
+      <div class="datebox">
+        <input type="text" id="deadline" inputmode="numeric"
+               placeholder="如 2026-12-18" autocomplete="off" maxlength="10"
+               oninput="onDeadlineInput(this)">
+        <button type="button" class="ghost" title="打开日历选择" onclick="openDatePicker()">选</button>
+        <input type="date" id="deadlinePicker" class="date-picker-hidden" tabindex="-1"
+               aria-hidden="true" onchange="onPickedDate(this)">
+      </div>
+      <div class="hint">格式：年-月-日，如 2026-12-18；也可点右侧「选」用日历选。</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="submitter">提交人（选填）</label>
+        <input type="text" id="submitter" placeholder="例如：综合部 张三">
+      </div>
+      <div class="field">
+        <label for="note">备注（选填）</label>
+        <input type="text" id="note" placeholder="其他说明">
+      </div>
+    </div>
+
+    <button class="primary" onclick="submitReservation()">提交预约</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>已预约列表</h2>
+      {% if show_all %}
+      <a class="btn-s link-btn" href="{{ url_for('index') }}">只看最近 50 条</a>
+      {% else %}
+      <a class="btn-s link-btn" href="{{ url_for('index') }}?all=1">全部</a>
+      {% endif %}
+    </div>
+    <p class="desc">{% if show_all %}全部预约{% else %}最近 50 条{% endif %}。状态分「待到期 / 已处理 / 失败」。</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>文章标题</th>
+          <th style="width:110px">截止日期</th>
+          <th style="width:90px">提交人</th>
+          <th style="width:90px">状态</th>
+          <th style="width:70px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reservations %}
+        <tr>
+          <td>{{ r['title'] }}</td>
+          <td>{{ r['deadline'] }}</td>
+          <td class="muted">{{ r['submitter'] or '—' }}</td>
+          <td><span class="tag {{ r['status'] }}">{{ {'pending':'待到期','done':'已处理','failed':'失败'}.get(r['status'], r['status']) }}</span></td>
+          <td>
+            <button class="ghost btn-s" onclick="delRes({{ r['id'] }})">删除</button>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted" style="text-align:center;padding:24px">还没有预约</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+let picked = null;
+let allArticles = [];
+const PREVIEW_COUNT = 150;   // 默认展示一部分
+
+function search() {
+  const q = document.getElementById('q').value.trim();
+  fetch('/api/articles?q=' + encodeURIComponent(q)).then(r => r.json()).then(list => {
+    allArticles = list;
+    render(list, false);
+  });
+}
+
+function showAll() {
+  document.getElementById('q').value = '';
+  fetch('/api/articles').then(r => r.json()).then(list => {
+    allArticles = list;
+    render(list, true);
+  });
+}
+
+function render(list, expanded) {
+  const box = document.getElementById('searchResults');
+  // 选中项如果不在当前列表里（比如搜索过滤掉了），就不该继续让其它项变灰
+  const stillIn = picked != null && list.some(a => a.site_article_id == picked);
+  box.classList.toggle('has-pick', stillIn);
+  if (!list.length) { box.innerHTML = '<div class="empty">没有匹配的文章</div>'; return; }
+
+  const showCount = expanded ? list.length : Math.min(list.length, PREVIEW_COUNT);
+  const slice = list.slice(0, showCount);
+
+  let html = slice.map(a =>
+    `<div class="item${picked == a.site_article_id ? ' on' : ''}" data-id="${a.site_article_id}" onclick="pick(${a.site_article_id})">
+       <span class="t">${a.title}</span><span class="d">${a.publish_time || ''}</span>
+     </div>`).join('');
+
+  if (!expanded && list.length > PREVIEW_COUNT) {
+    html += `<div class="more" onclick="showAll()">共 ${list.length} 篇，点此展开全部</div>`;
+  }
+  box.innerHTML = html;
+}
+
+function pick(id) {
+  picked = id;
+  const box = document.getElementById('searchResults');
+  document.querySelectorAll('#searchResults .item').forEach(e => e.classList.remove('on'));
+  const cur = document.querySelector('#searchResults .item[data-id="' + id + '"]');
+  if (cur) cur.classList.add('on');
+  box.classList.add('has-pick');   // 其它项变灰
+  const a = allArticles.find(x => x.site_article_id == id);
+  document.getElementById('pickedTitle').textContent = a ? a.title : ('#' + id);
+}
+
+/* ---------- 截止日期输入（文本框，格式 yyyy-MM-dd） ---------- */
+function normDate(v) {
+  // 容错：把「2026/12/18」「2026.12.18」「20261218」统一成 2026-12-18
+  v = (v || '').trim().replace(/[\/.年月]/g, '-').replace(/日/g, '').replace(/\s+/g, '');
+  if (/^\d{8}$/.test(v)) v = v.slice(0,4) + '-' + v.slice(4,6) + '-' + v.slice(6,8);
+  return v;
+}
+
+function isValidDate(s) {
+  // 严格格式 + 真实存在的日期（排除 2026-02-30 之类）
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(y, mo - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+}
+
+function checkDeadlineInput(el) {
+  const s = normDate(el.value);
+  const bad = s !== '' && !isValidDate(s);
+  el.classList.toggle('invalid', bad);
+  return { s, ok: isValidDate(s) };
+}
+
+function onDeadlineInput(el) {
+  checkDeadlineInput(el);
+}
+
+function openDatePicker() {
+  const el = document.getElementById('deadline');
+  const p = document.getElementById('deadlinePicker');
+  const s = normDate(el.value);
+  if (isValidDate(s)) p.value = s;
+  p.showPicker ? p.showPicker() : p.click();
+}
+
+function onPickedDate(el) {
+  if (!el.value) return;
+  document.getElementById('deadline').value = el.value;
+  checkDeadlineInput(document.getElementById('deadline'));
+}
+
+function submitReservation() {
+  if (!picked) { alert('请先选择文章'); return; }
+  const input = document.getElementById('deadline');
+  const normalized = normDate(input.value);
+  input.value = normalized;
+  if (!normalized) { alert('请填写截止日期'); return; }
+  if (!isValidDate(normalized)) { alert('日期格式不对，请按 2026-12-18 的格式填写'); return; }
+  const deadline = normalized;
+  fetch('/api/reservations', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      site_article_id: picked, deadline,
+      submitter: document.getElementById('submitter').value.trim(),
+      note: document.getElementById('note').value.trim(),
+    }),
+  }).then(r => r.json()).then(j => {
+    if (j.ok) { location.reload(); } else { alert(j.error || '提交失败'); }
+  });
+}
+
+function delRes(id) {
+  if (!confirm('删除这条预约？')) return;
+  fetch('/api/reservations/' + id + '/delete', {method:'POST'}).then(()=>location.reload());
+}
+
+function doSync() {
+  fetch('/api/sync', {method:'POST'}).then(r=>r.json()).then(j=>{
+    if (j.ok) { alert('已同步 ' + j.count + ' 篇'); location.reload(); } else alert(j.error);
+  });
+}
+
+// 初始：默认展示一部分
+showAll();
+</script>
+</body>
+</html>
